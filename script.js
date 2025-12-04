@@ -1,0 +1,167 @@
+// ===== Scroll Spy Active Navbar =====
+
+const sections = document.querySelectorAll("section");
+const navLinks = document.querySelectorAll(".links");
+
+// ===== Set HOME active on first load =====
+document.addEventListener("DOMContentLoaded", () => {
+    navLinks.forEach(link => link.classList.remove("active"));
+    document.querySelector('a[href="#home"]').classList.add("active");
+});
+
+window.addEventListener("scroll", () => {
+  let current = "";
+
+  sections.forEach(section => {
+    const sectionTop = section.offsetTop - 200;
+    if (pageYOffset >= sectionTop) {
+      current = section.getAttribute("id");
+    }
+  });
+
+  navLinks.forEach(link => {
+    link.classList.remove("active");
+    if (link.getAttribute("href").includes(current)) {
+      link.classList.add("active");
+    }
+  });
+});
+
+navLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    navLinks.forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
+
+// ===== Hamburger Menu =====
+const hamburger = document.getElementById('hamburger');
+const menu = document.querySelector('.menu');
+
+// Initial state: menu visible, hamburger X active
+function setupMenu() {
+    if (window.innerWidth <= 992) {
+        // Show hamburger
+        hamburger.style.display = "block";
+
+        // Hide menu initially
+        menu.style.display = "none";
+        hamburger.classList.remove("change");
+        hamburger.setAttribute('aria-expanded', 'false');
+
+        // Enable toggle
+        hamburger.onclick = toggleMenu;
+    } else {
+        // Desktop behavior
+        hamburger.style.display = "none";
+
+        // Always show menu
+        menu.style.display = "flex";
+        
+        // Remove animation classes
+        hamburger.classList.remove("change");
+        hamburger.setAttribute('aria-expanded', 'false');
+    }
+}
+
+// Toggle menu on click or keyboard Enter/Space
+function toggleMenu() {
+    const isVisible = menu.style.display === "block";
+    menu.style.display = isVisible ? "none" : "block";
+    hamburger.classList.toggle("change");
+    
+    // Set aria-expanded correctly as string
+    hamburger.setAttribute('aria-expanded', isVisible ? 'false' : 'true');
+}
+
+hamburger.addEventListener('click', toggleMenu);
+
+// Keyboard accessibility: Enter or Space
+hamburger.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleMenu();
+    }
+});
+
+// Project Modal
+const projectCards = document.querySelectorAll('.project-card');
+const modal = document.getElementById('projectModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const modalImgContainer = document.getElementById('modalImgContainer');
+const closeModal = document.querySelector('.close-modal');
+const prevBtn = document.getElementById('prevImg');
+const nextBtn = document.getElementById('nextImg');
+
+let currentImages = [];
+let currentIndex = 0;
+
+//Open modal
+projectCards.forEach(card => {
+    card.addEventListener('click', () => {
+        currentImages = card.dataset.img.split(',');
+        currentIndex = 0;
+        modalTitle.textContent = card.dataset.title;
+        modalDesc.textContent = card.dataset.desc;
+        updateModalImage();
+        modal.style.display = "flex";
+        modal.focus();
+    });
+});
+
+// Update modal image
+function updateModalImage() {
+    modalImgContainer.src = currentImages[currentIndex];
+    modalImgContainer.alt = `${modalTitle.textContent} image ${currentIndex + 1} of ${currentImages.length}`;
+}
+
+prevBtn.addEventListener('click', () => {
+    currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
+    updateModalImage();
+});
+
+nextBtn.addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % currentImages.length;
+    updateModalImage();
+});
+
+//Close modal
+function closeProjectModal() {
+    modal.style.display = "none";
+}
+closeModal.addEventListener('click', closeProjectModal);
+window.addEventListener('click', e => { if (e.target === modal) closeProjectModal(); });
+
+// Keyboard accessibility for modal
+window.addEventListener('keydown', (e) => {
+    if (modal.style.display === "flex") {
+        if (e.key === "Escape") closeProjectModal();
+        if (e.key === "ArrowLeft") prevBtn.click();
+        if (e.key === "ArrowRight") nextBtn.click();
+    }
+});
+
+// Make close button keyboard accessible
+closeModal.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        closeProjectModal();
+    }
+});
+
+// Contact form
+const contactForm = document.getElementById('contact-form');
+const formStatus = document.getElementById('form-status');
+contactForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    formStatus.textContent = "Message sent successfully!";
+    formStatus.style.color = "green";
+    formStatus.style.marginTop = "10px";
+    contactForm.reset();
+    setTimeout(()=>{ formStatus.textContent = ""; },3000);
+});
+
+// Footer year
+const yearEl = document.getElementById('year');
+if(yearEl) yearEl.textContent = new Date().getFullYear();
